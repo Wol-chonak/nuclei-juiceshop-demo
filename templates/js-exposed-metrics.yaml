@@ -1,0 +1,30 @@
+id: juiceshop-exposed-metrics
+
+info:
+  name: Exposed Prometheus Metrics Endpoint
+  author: Wol-chonak
+  severity: medium
+  description: >
+    The /metrics endpoint is publicly accessible without authentication and
+    exposes internal runtime and application metrics in Prometheus format.
+  remediation: >
+    Restrict /metrics to internal monitoring networks or require authentication
+    at the reverse proxy / network layer.
+  tags: exposure,metrics,prometheus,juiceshop
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/metrics"
+
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        part: body
+        words:
+          - "# HELP"
+          - "# TYPE"
+        condition: and

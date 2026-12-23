@@ -1,0 +1,37 @@
+id: juiceshop-robots-disallow
+
+info:
+  name: Sensitive Paths Listed in robots.txt
+  author: Wol-chonak
+  severity: info
+  description: >
+    Informational discovery of Disallow entries in robots.txt. While not a
+    vulnerability on its own, disallow rules often highlight paths worth
+    verifying for proper access control.
+  remediation: >
+    Ensure paths listed in robots.txt are protected by server-side access
+    controls rather than relying on crawler directives for secrecy.
+  tags: recon,robots,info,juiceshop
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/robots.txt"
+
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        part: body
+        words:
+          - "Disallow:"
+        case-insensitive: true
+
+    extractors:
+      - type: regex
+        part: body
+        name: disallowed_paths
+        regex:
+          - "Disallow:\\s*[^\\r\\n]+"

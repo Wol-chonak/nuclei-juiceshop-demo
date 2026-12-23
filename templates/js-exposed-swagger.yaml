@@ -1,0 +1,30 @@
+id: juiceshop-exposed-swagger
+
+info:
+  name: Exposed Swagger / OpenAPI Documentation
+  author: Wol-chonak
+  severity: low
+  description: >
+    Interactive Swagger / OpenAPI documentation is reachable at /api-docs/
+    without authentication, assisting attackers in mapping API endpoints and
+    parameter schemas.
+  remediation: >
+    Restrict API documentation endpoints to authenticated internal users or
+    disable them in production deployments.
+  tags: exposure,swagger,openapi,juiceshop
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/api-docs/"
+
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        part: body
+        words:
+          - "swagger"
+        case-insensitive: true

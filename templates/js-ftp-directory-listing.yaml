@@ -1,0 +1,32 @@
+id: juiceshop-ftp-directory-listing
+
+info:
+  name: Exposed /ftp Directory Listing
+  author: Wol-chonak
+  severity: medium
+  description: >
+    The /ftp path returns an index listing of stored files. Public directory
+    listings expose internal documents, backup files, and application metadata
+    to unauthenticated users.
+  remediation: >
+    Disable automatic directory indexing and enforce authentication and
+    authorization checks on file download endpoints.
+  tags: exposure,directory-listing,misconfig,juiceshop
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/ftp"
+
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        part: body
+        words:
+          - "listing directory"
+          - "legal.md"
+        condition: and
+        case-insensitive: true

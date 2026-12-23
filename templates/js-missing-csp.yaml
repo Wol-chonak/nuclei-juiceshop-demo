@@ -1,0 +1,31 @@
+id: juiceshop-missing-csp
+
+info:
+  name: Missing Content-Security-Policy Header
+  author: Wol-chonak
+  severity: low
+  description: >
+    The HTTP response does not include a Content-Security-Policy (CSP) header.
+    Without CSP, browsers have fewer defenses against cross-site scripting (XSS)
+    and unauthorized resource loading.
+  remediation: >
+    Configure a restrictive Content-Security-Policy header tailored to the
+    application's required scripts, styles, images, and API origins.
+  tags: headers,csp,misconfig,juiceshop
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        part: header
+        words:
+          - "content-security-policy:"
+        negative: true
+        case-insensitive: true

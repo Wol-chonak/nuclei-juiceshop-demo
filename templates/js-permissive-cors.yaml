@@ -1,0 +1,38 @@
+id: juiceshop-permissive-cors
+
+info:
+  name: Permissive CORS Configuration (Wildcard Origin)
+  author: Wol-chonak
+  severity: medium
+  description: >
+    The application responds with a wildcard Access-Control-Allow-Origin header
+    (*) or reflects an arbitrary untrusted Origin. Combined with permissive
+    credentials or sensitive endpoints, this can expose API data across origins.
+  remediation: >
+    Restrict Access-Control-Allow-Origin to an explicit allowlist of trusted
+    frontend origins rather than using a wildcard or reflecting arbitrary origins.
+  tags: cors,headers,misconfig,juiceshop
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/rest/products/search?q=apple"
+    headers:
+      Origin: https://evil.example
+
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: regex
+        part: header
+        regex:
+          - "(?i)access-control-allow-origin:\\s*(\\*|https://evil\\.example)"
+
+    extractors:
+      - type: regex
+        part: header
+        name: cors_header
+        regex:
+          - "(?i)access-control-allow-origin:\\s*[^\\r\\n]+"

@@ -1,0 +1,85 @@
+name: Nuclei OWASP Juice Shop Demo
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan-juice-shop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    services:
+      juice-shop:
+        image: bkimminich/juice-shop:latest
+        ports:
+          - 3000:3000
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Wait for OWASP Juice Shop readiness
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/rest/admin/application-version >/dev/null 2>&1; then
+              echo "Juice Shop is ready!"
+              curl -sS http://127.0.0.1:3000/rest/admin/application-version
+              echo ""
+              exit 0
+            fi
+            echo "Waiting for Juice Shop ($i/30)..."
+            sleep 2
+          done
+          echo "Juice Shop failed to become ready in time."
+          exit 1
+
+      - name: Install Nuclei CLI
+        run: |
+          NUCLEI_VERSION="v3.11.1"
+          curl -fsSL -o /tmp/nuclei.zip "https://github.com/projectdiscovery/nuclei/releases/download/${NUCLEI_VERSION}/nuclei_${NUCLEI_VERSION#v}_linux_amd64.zip"
+          unzip -q /tmp/nuclei.zip -d /usr/local/bin nuclei
+          rm -f /tmp/nuclei.zip
+          nuclei -version
+
+      - name: Validate custom YAML templates
+        run: nuclei -validate -t templates/ -duc
+
+      - name: Run Nuclei scan against local Juice Shop
+        run: |
+          mkdir -p outputs
+          nuclei \
+            -t templates/ \
+            -u http://127.0.0.1:3000 \
+            -jsonl \
+            -o outputs/results.jsonl \
+            -silent \
+            -duc \
+            -timeout 10 \
+            -retries 1
+          echo "Raw lines in results.jsonl: $(wc -l < outputs/results.jsonl)"
+
+      - name: Parse findings, generate report, and evaluate gate
+        run: |
+          node scripts/parse-findings.mjs outputs/results.jsonl outputs/report.md outputs/tickets.json --gate
+          cat outputs/report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload scan report artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: nuclei-juiceshop-report
+          path: |
+            outputs/results.jsonl
+            outputs/report.md
+            outputs/tickets.json
+          retention-days: 30
