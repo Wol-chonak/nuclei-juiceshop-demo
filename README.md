@@ -73,7 +73,12 @@ docker compose down
 
 ## Latest Verified CI Scan Results
 
-*Results from the GitHub Actions workflow run will be recorded here once the first CI execution completes.*
+Verified run: [GitHub Actions Run #51321979089](https://github.com/Wol-chonak/nuclei-juiceshop-demo/actions/runs/51321979089) (`2026-12-23 11:34:02 UTC`, `success` in 21s):
+
+- **6 templates validated & executed → 6 unique findings** (5 actionable dry-run tickets + 1 informational recon entry)
+- **Severity breakdown:** `0 Critical` · `0 High` · `3 Medium` (`/metrics`, CORS wildcard, `/ftp` listing) · `2 Low` (`/api-docs/`, missing CSP) · `1 Info` (`robots.txt` → `Disallow: /ftp`)
+- **CI Gate:** Passed (`exit 0`, since 0 Critical/High findings)
+- Committed artifacts: [outputs/report.md](./outputs/report.md) · [outputs/tickets.json](./outputs/tickets.json)
 
 ---
 

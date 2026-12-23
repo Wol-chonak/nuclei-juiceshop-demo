@@ -1,0 +1,55 @@
+{
+  "generated": "2026-12-23 11:34:02 UTC",
+  "tickets": [
+    {
+      "title": "[Nuclei] Exposed Prometheus Metrics Endpoint",
+      "priority": "Medium (3)",
+      "severity": "MEDIUM",
+      "templateId": "juiceshop-exposed-metrics",
+      "target": "http://127.0.0.1:3000/metrics",
+      "state": "Backlog",
+      "label": "nuclei-scan",
+      "sla": "Next sprint"
+    },
+    {
+      "title": "[Nuclei] Permissive CORS Configuration (Wildcard Origin)",
+      "priority": "Medium (3)",
+      "severity": "MEDIUM",
+      "templateId": "juiceshop-permissive-cors",
+      "target": "http://127.0.0.1:3000/rest/products/search?q=apple",
+      "state": "Backlog",
+      "label": "nuclei-scan",
+      "sla": "Next sprint"
+    },
+    {
+      "title": "[Nuclei] Exposed /ftp Directory Listing",
+      "priority": "Medium (3)",
+      "severity": "MEDIUM",
+      "templateId": "juiceshop-ftp-directory-listing",
+      "target": "http://127.0.0.1:3000/ftp",
+      "state": "Backlog",
+      "label": "nuclei-scan",
+      "sla": "Next sprint"
+    },
+    {
+      "title": "[Nuclei] Exposed Swagger / OpenAPI Documentation",
+      "priority": "Low (4)",
+      "severity": "LOW",
+      "templateId": "juiceshop-exposed-swagger",
+      "target": "http://127.0.0.1:3000/api-docs/",
+      "state": "Backlog",
+      "label": "nuclei-scan",
+      "sla": "Backlog triage"
+    },
+    {
+      "title": "[Nuclei] Missing Content-Security-Policy Header",
+      "priority": "Low (4)",
+      "severity": "LOW",
+      "templateId": "juiceshop-missing-csp",
+      "target": "http://127.0.0.1:3000/",
+      "state": "Backlog",
+      "label": "nuclei-scan",
+      "sla": "Backlog triage"
+    }
+  ]
+}
